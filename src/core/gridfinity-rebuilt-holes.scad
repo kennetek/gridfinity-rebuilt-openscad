@@ -202,13 +202,17 @@ module screw_hole(radius, height, supportless=false, chamfer_radius=0, chamfer_a
  * @param chamfer Add a chamfer to the magnet/screw hole.
  * @param supportless If the magnet/screw hole should be printed in such a way that the screw hole does not require supports.
  */
-function bundle_hole_options(refined_hole=false, magnet_hole=false, screw_hole=false, crush_ribs=false, chamfer=false, supportless=false) =
+function bundle_hole_options(refined_hole=false, magnet_hole=false, screw_hole=false, crush_ribs=false, chamfer=false, supportless=false, hex_holes=false) =
     assert(is_bool(refined_hole))
     assert(is_bool(magnet_hole))
     assert(is_bool(screw_hole))
     assert(is_bool(crush_ribs))
     assert(is_bool(chamfer))
     assert(is_bool(supportless))
+    assert(is_bool(hex_holes))
+    assert(!crush_ribs
+        || (crush_ribs && !hex_holes),
+    "crush_ribs are not compatible with hex_holes")
     assert(!refined_hole
         || (refined_hole && !magnet_hole),
     "magnet_hole is not compatible with refined_hole")
@@ -219,7 +223,8 @@ function bundle_hole_options(refined_hole=false, magnet_hole=false, screw_hole=f
         screw_hole,
         crush_ribs,
         chamfer,
-        supportless
+        supportless,
+        hex_holes
     ];
 
 /**
@@ -228,7 +233,7 @@ function bundle_hole_options(refined_hole=false, magnet_hole=false, screw_hole=f
  */
 function is_hole_options(hole_options) =
     is_list(hole_options)
-    && len(hole_options) == 7
+    && len(hole_options) == 8
     && hole_options[0] == "hole_options_struct";
 
 /**
@@ -248,6 +253,7 @@ module block_base_hole(hole_options, o=0) {
     crush_ribs = hole_options[4];
     chamfer = hole_options[5];
     supportless = hole_options[6];
+    hex_holes = hole_options[7];
 
     screw_radius = SCREW_HOLE_RADIUS - (o/2);
     magnet_radius = MAGNET_HOLE_RADIUS - (o/2);
@@ -258,6 +264,10 @@ module block_base_hole(hole_options, o=0) {
     magnet_depth = MAGNET_HOLE_DEPTH - o +
         (supportless ? supportless_additional_layers*LAYER_HEIGHT : 0);
 
+    nut_outer_radius = 8.1 / 2;
+    nut_inner_radius = 6.6 / 2;
+    nut_depth = 3;
+
     union() {
         if(refined_hole) {
             refined_hole();
@@ -265,7 +275,9 @@ module block_base_hole(hole_options, o=0) {
 
         if(magnet_hole) {
             difference() {
-                if(crush_ribs) {
+                if(hex_holes) {
+                    ribbed_cylinder(nut_outer_radius, nut_inner_radius, nut_depth, 6);
+                } else if(crush_ribs) {
                     ribbed_cylinder(magnet_radius, magnet_inner_radius, magnet_depth, MAGNET_HOLE_CRUSH_RIB_COUNT);
                 } else {
                     cylinder(h = magnet_depth, r=magnet_radius);
