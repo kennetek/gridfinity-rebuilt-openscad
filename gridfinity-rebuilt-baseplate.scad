@@ -64,8 +64,10 @@ enable_magnet = true;
 crush_ribs = true;
 // Magnet holes will have a chamfer to ease insertion.
 chamfer_holes = true;
+// Magnet holes will be hexagonal for M4 nuts
+hex_holes = false;
 
-hole_options = bundle_hole_options(refined_hole=false, magnet_hole=enable_magnet, screw_hole=false, crush_ribs=crush_ribs, chamfer=chamfer_holes, supportless=false);
+hole_options = bundle_hole_options(refined_hole=false, magnet_hole=enable_magnet, screw_hole=false, crush_ribs=crush_ribs, chamfer=chamfer_holes, supportless=false, hex_holes=hex_holes);
 
 // ===== IMPLEMENTATION ===== //
 
