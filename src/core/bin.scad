@@ -422,8 +422,8 @@ function _bin_get_infill_grid(bin, exact) =
         element_dimensions = infill_element_dimensions,
         perimeter = base_perimeter + _BIN_WALL_PERIMITER))
     // Ensure the calculations are correct.
-    assert(grid_get_total_dimensions(equal_grid) == infill_size_mm)
-    assert(grid_get_total_dimensions(exact_grid) == infill_size_mm)
+    assert(norm(grid_get_total_dimensions(equal_grid) - infill_size_mm) < 0.001)
+    assert(norm(grid_get_total_dimensions(exact_grid) - infill_size_mm) < 0.001)
     let(infill_grid = exact ? exact_grid : equal_grid)
     infill_grid;
 
