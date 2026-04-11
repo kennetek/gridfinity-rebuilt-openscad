@@ -15,15 +15,21 @@ use <src/helpers/grid.scad>
 
 // ===== PARAMETERS ===== //
 
+myEdge = 2.5 * 25.4;
+
+echo(str("myEdge = ", myEdge));
+
+// GRID_DIMENSIONS_MM = [myEdge,myEdge];
+
 /* [Setup Parameters] */
 $fa = 8;
 $fs = 0.25;
 
 /* [General Settings] */
 // number of bases along x-axis
-gridx = 1;
+gridx = 2;
 // number of bases along y-axis
-gridy = 1;
+gridy = 2;
 
 /* [Screw Together Settings - Defaults work for M3 and 4-40] */
 // screw diameter
@@ -55,11 +61,11 @@ style_plate = 3; // [0: thin, 1:weighted, 2:skeletonized, 3: screw together, 4: 
 
 
 // hole styles
-style_hole = 0; // [0:none, 1:countersink, 2:counterbore]
+style_hole = 1; // [0:none, 1:countersink, 2:counterbore]
 
 /* [Magnet Hole] */
 // Baseplate will have holes for 6mm Diameter x 2mm high magnets.
-enable_magnet = true;
+enable_magnet = false;
 // Magnet holes will have crush ribs to hold the magnet.
 crush_ribs = true;
 // Magnet holes will have a chamfer to ease insertion.
@@ -186,9 +192,13 @@ module gridfinityBaseplate(grid_size_bases, length, min_size_mm, sp, hole_option
                             mirror([0, 0, 1])
                             block_base_hole(hole_options);
 
-                            translate([0,0,-TOLLERANCE])
-                            if (sh == 1) {
-                                cutter_countersink();
+                            //bps
+
+                            z_adjust = baseplate_height_mm - BASE_PROFILE_HEIGHT-TOLLERANCE;
+                            translate([0,0,z_adjust])
+                            mirror([0, 0, 1])
+                            if (sh == 1) { 
+                                #cutter_countersink();
                             } else if (sh == 2) {
                                 cutter_counterbore();
                             }
