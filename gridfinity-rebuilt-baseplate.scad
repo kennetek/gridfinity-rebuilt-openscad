@@ -192,13 +192,10 @@ module gridfinityBaseplate(grid_size_bases, length, min_size_mm, sp, hole_option
                             mirror([0, 0, 1])
                             block_base_hole(hole_options);
 
-                            //bps
-
-                            z_adjust = baseplate_height_mm - BASE_PROFILE_HEIGHT-TOLLERANCE;
-                            translate([0,0,z_adjust])
+                            translate([0,0,additional_height+TOLLERANCE])
                             mirror([0, 0, 1])
                             if (sh == 1) { 
-                                #cutter_countersink();
+                                cutter_countersink();
                             } else if (sh == 2) {
                                 cutter_counterbore();
                             }
