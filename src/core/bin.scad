@@ -21,7 +21,6 @@ use <../helpers/grid_element.scad>
 use <../helpers/generic-helpers.scad>
 use <../helpers/list.scad>
 use <../helpers/shapes.scad>
-
 /*
  * @brief Initialize A Gridfinity Bin
  * @details Creates the top portion of a bin, and sets some gloal variables.
@@ -117,7 +116,18 @@ module bin_render(bin, enable_guards=true) {
 
     // If no lip is present, the outer wall is handled by the infill.
     if (include_lip) {
-        bin_render_wall(bin);
+        if(!is_undef($pred_mode) && $pred_mode){
+            difference() {
+                bin_render_wall(bin);
+
+                translate([0, 0, BASE_HEIGHT + fill_height + TOLLERANCE])
+                children();
+            }
+        }
+        else{
+            bin_render_wall(bin);
+        }
+        
     }
 
     // While not required, lite bases will not show correctly in preview without this.
@@ -130,7 +140,11 @@ module bin_render(bin, enable_guards=true) {
         }
         translate([0, 0, BASE_HEIGHT + fill_height + TOLLERANCE])
         children();
+
     }
+
+    
+
     if(enable_guards)
         bin_render_base(bin);
 }
@@ -450,3 +464,4 @@ _BIN_BASE_GAP_MM_PERIMETER = [
     d_wall,
     0
  ];
+

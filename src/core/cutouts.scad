@@ -132,6 +132,36 @@ module _compartment_tab(size_mm, tab_width, tab_angle) {
     tab(tab_width);
 }
 
+module pred_tab_notch_cutter(size_mm, style_tab=5) {
+    size_2d = as_2d(size_mm);
+
+    has_tab = style_tab != 5;
+    tab_width = !has_tab ? 0
+        : style_tab == 0 ? max(size_mm) : TAB_WIDTH_NOMINAL;
+    tab_angle = has_tab ? get_tab_angle(style_tab) : 0;
+
+    normalized_angle = normalize_to_box(size_2d, tab_angle);
+
+    if (has_tab)
+        snap_to_edge(size_2d, normalized_angle, tab_width)
+            pred_tab_notch_shape(tab_width);
+}
+
+module pred_tab_notch_shape(width) {
+    notch_width = 6.7;
+    notch_height = 1.0; 
+    notch_depth = 1.0; 
+
+    z_drop = (!is_undef($pred_mode) && $pred_mode) ? TOLLERANCE : 0;
+    
+    tab_front_x = poly_max_x(TAB_POLYGON);
+
+    translate([tab_front_x/2-notch_width/2, -width/2 -notch_depth, z_drop])
+    cube([notch_width, width + 2*notch_depth, notch_height]);
+}
+
+function poly_max_x(poly) = max([for (p = poly) p.x]);
+
 /**
  * @brief Internal module. Do not use directly.
  * @details Add a scoop to `cut_compartment`
@@ -191,6 +221,7 @@ module cut_compartment_auto(size_mm, style_tab=5, tab_top_left_only=false, scoop
     tab_angle = has_tab ? get_tab_angle(style_tab) : 0;
 
     compartment_cutter(size_mm, scoop_percent, tab_width, tab_angle);
+
 }
 
 /**

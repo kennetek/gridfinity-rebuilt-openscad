@@ -81,6 +81,8 @@ c_chamfer = 0.5; // .1
 style_tab = 1; //[0:Full,1:Auto,2:Left,3:Center,4:Right,5:None]
 // which divisions have tabs
 place_tab = 0; // [0:Everywhere-Normal,1:Top-Left Division]
+//whether to have pred label compatible tabs
+enable_pred_label_slots = false; // [true, false]
 // scoop weight percentage. 0 disables scoop, 1 is regular scoop. Any real number will scale the scoop.
 scoop = 1; //[0:0.1:1]
 
@@ -103,6 +105,11 @@ printable_hole_top = true;
 enable_thumbscrew = false;
 
 hole_options = bundle_hole_options(refined_holes, magnet_holes, screw_holes, crush_ribs, chamfer_holes, printable_hole_top);
+
+$pred_mode = enable_pred_label_slots && style_tab == 0 && divx == 1;
+
+if (enable_pred_label_slots && divx != 1)
+    echo("WARNING: Pred label slots disabled — divx must be 1");
 
 // ===== IMPLEMENTATION ===== //
 
@@ -138,6 +145,8 @@ bin_render(bin1) {
                 place_tab != 0,
                 scoop
             );
+            if ($pred_mode)
+                pred_tab_notch_cutter(cgs(height=depth), style_tab);
         }
     }
 }
