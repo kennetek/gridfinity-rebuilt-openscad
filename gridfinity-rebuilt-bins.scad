@@ -145,10 +145,13 @@ bin_render(bin1) {
                 place_tab != 0,
                 scoop
             );
-            if ($pred_mode)
-                pred_tab_notch_cutter(cgs(height=depth), style_tab);
         }
     }
+    // child 1: wall/lip-only Pred notch cutter
+    if ($pred_mode)
+        bin_subdivide(bin1, [divx, divy]) {
+            pred_tab_notch_cutter(cgs(height=depth), style_tab);
+        }
 }
 
 // ===== EXAMPLES ===== //

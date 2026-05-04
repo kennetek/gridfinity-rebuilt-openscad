@@ -152,11 +152,10 @@ module pred_tab_notch_shape(width) {
     notch_height = 1.0; 
     notch_depth = 1.0; 
 
-    z_drop = (!is_undef($pred_mode) && $pred_mode) ? TOLLERANCE : 0;
     
     tab_front_x = poly_max_x(TAB_POLYGON);
 
-    translate([tab_front_x/2-notch_width/2, -width/2 -notch_depth, z_drop])
+    translate([tab_front_x/2-notch_width/2, -width/2 -notch_depth, -TOLLERANCE])
     cube([notch_width, width + 2*notch_depth, notch_height]);
 }
 

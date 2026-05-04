@@ -121,7 +121,7 @@ module bin_render(bin, enable_guards=true) {
                 bin_render_wall(bin);
 
                 translate([0, 0, BASE_HEIGHT + fill_height + TOLLERANCE])
-                children();
+                children(1);
             }
         }
         else{
@@ -139,7 +139,7 @@ module bin_render(bin, enable_guards=true) {
                 bin_render_base(bin);
         }
         translate([0, 0, BASE_HEIGHT + fill_height + TOLLERANCE])
-        children();
+        children(0);
 
     }
 
