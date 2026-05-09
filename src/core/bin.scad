@@ -232,6 +232,14 @@ module bin_render_base(bin) {
 }
 
 /**
+ * @brief Cumulative sum of a list, starting at 0.
+ * @details Returns the starting offset for each element as a fraction of the total.
+ *          e.g. [0.6, 0.4] → [0, 0.6]
+ */
+function _bin_cumsum(arr) =
+    [for(i=0, acc=0; i < len(arr); acc=acc+arr[i], i=i+1) acc];
+
+/**
  * @brief Subdivide the bin.  Any children will be cut out from the center of each sub-division.
  * @details Supports `grid_element_current`.
  *          Takes wall thickness into account.
@@ -239,9 +247,12 @@ module bin_render_base(bin) {
  *          Does nothing if there is no infill.
  * @param bin A bin created by the `new_bin` function.
  * @param subdivisions The number of sub bins/shapes to cut into the bin. [x, y]
+ * @param proportions Optional uneven sizing per axis. [[x_prop_0, x_prop_1, ...], [y_prop_0, ...]]
+ *        Each axis array must have exactly subdivisions[i] entries and must sum to 1.
+ *        When undef, all subdivisions are equal sized.
  * @see bin_get_infill_size_mm For why wall thickness needs to be subtracted.
  */
-module bin_subdivide(bin, subdivisions) {
+module bin_subdivide(bin, subdivisions, proportions=undef) {
     assert(is_bin(bin),
         "Not a Gridfinity bin."
     );
@@ -249,14 +260,41 @@ module bin_subdivide(bin, subdivisions) {
         && subdivisions.x >= 0
         && subdivisions.y >= 0
         );
+    assert(is_undef(proportions) || (
+        is_list(proportions)
+        && len(proportions) == 2
+        && len(proportions[0]) == subdivisions.x
+        && len(proportions[1]) == subdivisions.y
+        && abs(sum(proportions[0]) - 1) < 0.001
+        && abs(sum(proportions[1]) - 1) < 0.001
+    ), "proportions must be [[x0, x1, ...], [y0, y1, ...]] where each axis sums to 1.");
 
     num_elements = concat(as_2d(subdivisions), 1);
-    infill_size_mm = bin_get_infill_size_mm(bin);
+    infill_size_mm = bin_get_infill_size_mm(bin); /*[width, length, height]*/
 
     if(infill_size_mm.z > 0) {
-        grid = grid_from_total(num_elements, infill_size_mm, true);
-        grid_foreach(grid, true) {
-            children();
+        if(is_undef(proportions)) {
+            grid = grid_from_total(num_elements, infill_size_mm, true);
+            grid_foreach(grid, true) {
+                children();
+            }
+        } else {
+            x_props = proportions[0];
+            y_props = proportions[1];
+            x_offsets = _bin_cumsum(x_props);
+            y_offsets = _bin_cumsum(y_props);
+
+            for(xi = [0:len(x_props)-1])
+            for(yi = [0:len(y_props)-1]) {
+                cell_w = x_props[xi] * infill_size_mm.x;
+                cell_h = y_props[yi] * infill_size_mm.y;
+                cx = (x_offsets[xi] + x_props[xi]/2 - 0.5) * infill_size_mm.x;
+                cy = (y_offsets[yi] + y_props[yi]/2 - 0.5) * infill_size_mm.y;
+                cell_grid = new_grid([1,1,1], [cell_w, cell_h, infill_size_mm.z], true);
+                translate([cx, cy, 0])
+                    grid_translate(cell_grid, [0,0,0], true)
+                        children();
+            }
         }
     }
 }

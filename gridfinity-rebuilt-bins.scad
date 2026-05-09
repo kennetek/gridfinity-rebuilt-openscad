@@ -32,6 +32,7 @@ use <src/helpers/generic-helpers.scad>
 use <src/helpers/grid.scad>
 use <src/helpers/grid_element.scad>
 use <src/helpers/generic-helpers.scad>
+use <src/helpers/list.scad>
 
 // ===== PARAMETERS ===== //
 
@@ -62,11 +63,26 @@ include_lip = true;
 
 /* [Compartments] */
 // number of X Divisions (set to zero to have solid bin)
-divx = 1;
+divx = 2;
 // number of Y Divisions (set to zero to have solid bin)
 divy = 1;
 // Leave zero for default. Units: mm
 depth = 0;  //.1
+
+/* [X Division Proportions] */
+// Relative size of each X division. All zero = equal sizing. Values are weights (auto-normalized).
+// Up to 4 divisions supported here; edit the file directly for more.
+divx_p1 = 0; // [0:0.05:1]
+divx_p2 = 0; // [0:0.05:1]
+divx_p3 = 0; // [0:0.05:1]
+divx_p4 = 0; // [0:0.05:1]
+
+/* [Y Division Proportions] */
+// Relative size of each Y division. All zero = equal sizing. Values are weights (auto-normalized).
+divy_p1 = 0; // [0:0.05:1]
+divy_p2 = 0; // [0:0.05:1]
+divy_p3 = 0; // [0:0.05:1]
+divy_p4 = 0; // [0:0.05:1]
 
 /* [Cylindrical Compartments] */
 // Use this instead of bins
@@ -104,6 +120,25 @@ enable_thumbscrew = false;
 
 hole_options = bundle_hole_options(refined_holes, magnet_holes, screw_holes, crush_ribs, chamfer_holes, printable_hole_top);
 
+_divx_proportions = let(
+    all = [divx_p1, divx_p2, divx_p3, divx_p4],
+    raw = divx > 0 && divx <= 4 ? [for(i=[0:divx-1]) all[i]] : undef,
+    s   = is_undef(raw) ? 0 : sum(raw)
+) is_undef(raw) ? undef :
+  (s > 0 ? [for(v=raw) v/s] : [for(i=[0:divx-1]) 1/divx]);
+
+_divy_proportions = let(
+    all = [divy_p1, divy_p2, divy_p3, divy_p4],
+    raw = divy > 0 && divy <= 4 ? [for(i=[0:divy-1]) all[i]] : undef,
+    s   = is_undef(raw) ? 0 : sum(raw)
+) is_undef(raw) ? undef :
+  (s > 0 ? [for(v=raw) v/s] : [for(i=[0:divy-1]) 1/divy]);
+
+
+_proportions = (!is_undef(_divx_proportions) && !is_undef(_divy_proportions))
+    ? [_divx_proportions, _divy_proportions]
+    : undef;
+
 // ===== IMPLEMENTATION ===== //
 
 bin1 = new_bin(
@@ -127,7 +162,8 @@ echo("Height breakdown:");
 pprint(bin_get_height_breakdown(bin1));
 
 bin_render(bin1) {
-    bin_subdivide(bin1, [divx, divy]) {
+echo(">>> _proportions : ", _proportions);
+    bin_subdivide(bin1, [divx, divy], _proportions) {
         depth_real = cgs(height=depth).z;
         if (cut_cylinders) {
             cut_chamfered_cylinder(cd/2, depth_real, c_chamfer);
