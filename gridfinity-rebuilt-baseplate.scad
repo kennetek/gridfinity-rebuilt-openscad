@@ -21,9 +21,9 @@ $fs = 0.25;
 
 /* [General Settings] */
 // number of bases along x-axis
-gridx = 1;
+gridx = 0;
 // number of bases along y-axis
-gridy = 1;
+gridy = 0;
 
 /* [Screw Together Settings - Defaults work for M3 and 4-40] */
 // screw diameter
@@ -38,20 +38,20 @@ n_screws = 1; // [1:3]
 
 /* [Fit to Drawer] */
 // minimum length of baseplate along x (leave zero to ignore, will automatically fill area if gridx is zero)
-distancex = 0;
+distancex = 167.5;
 // minimum length of baseplate along y (leave zero to ignore, will automatically fill area if gridy is zero)
-distancey = 0;
+distancey = 225;
 
 // where to align extra space along x
-fitx = 0; // [-1:0.1:1]
+fitx = 1; // [-1:0.1:1]
 // where to align extra space along y
-fity = 0; // [-1:0.1:1]
+fity = 1; // [-1:0.1:1]
 
 
 /* [Styles] */
 
 // baseplate styles
-style_plate = 3; // [0: thin, 1:weighted, 2:skeletonized, 3: screw together, 4: screw together minimal]
+style_plate = 0; // [0: thin, 1:weighted, 2:skeletonized, 3: screw together, 4: screw together minimal]
 
 
 // hole styles
