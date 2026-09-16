@@ -10,6 +10,7 @@ Parameter | Range | Description
 --- | ----- | ---
 gridx | { n>=0 \| n∈R } | number of bases along the x-axis<br> If set to zero, will fill with as many <br>bases that fit within `distancex`
 gridy | { n>=0 \| n∈R } | number of bases along the y-axis<br> If set to zero, will fill with as many <br>bases that fit within `distancey`
+half_grid | boolean | `gridx`/`gridy` count half-units (21mm) instead of full units (42mm).<br>Magnet/screw holes always stay on the real 42mm grid, so an odd<br>leftover half-unit at the edge has no holes.
 length | { n>0 \| n∈R } | length of one unit of the base. <br> default: 42 (The Answer to the Ultimate Question of Life, <br>the Universe, and Everything.)
 distancex | { n>0 \| n∈R } | minimum length of baseplate along x <br>alternatively, how large is the drawer along x <br>(leave zero to ignore)
 distancey | { n>0 \| n∈R } | minimum length of baseplate along y <br>alternatively, how large is the drawer along y <br>(leave zero to ignore)
@@ -25,7 +26,7 @@ style_hole | { 0, 1, 2 } | the style of holes underneath the baseplate, if appli
 
 Generates a baseplate to use with gridfinity bins.
 
-** `gridfinityBaseplate(gridx, gridy, length, distancex, distancey, style_plate, enable_magnet, style_hole)` **
+** `gridfinityBaseplate(gridx, gridy, length, distancex, distancey, style_plate, enable_magnet, style_hole, fit_offset, hole_pitch)` **
 
 Parameter | Range | Description
 --- | ----- | ---
@@ -39,3 +40,4 @@ fity | { -1<=n<=1 \| n∈R } | alignment factor for extra space along y axis
 style_plate | { 0, 1, 2 } | the style of baseplate <br>     • (0) thin (minimum material, only outline) <br>     • (1) weighted (thick with space for tire iron) <br>     • (2) skeletonized (thick, center hollowed)
 enable_magnet | boolean | toggle hole for magnet on top
 style_hole | { 0, 1, 2 } | the style of holes underneath the baseplate, if applicable <br>     • (0) none <br>     • (1) countersink <br>     • (2) counterbore
+hole_pitch | { n>0 \| n∈R } | spacing between magnet/screw holes. Defaults to `length`.<br>Set to the real 42mm unit size when `length` is smaller<br>(half/quarter grid), so holes don't overlap.

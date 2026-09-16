@@ -25,6 +25,10 @@ gridx = 1;
 // number of bases along y-axis
 gridy = 1;
 
+// Half grid sized baseplate. gridx/gridy count half-units (21mm).
+// Magnet/screw holes always stay on the standard 42mm grid.
+half_grid = false;
+
 /* [Screw Together Settings - Defaults work for M3 and 4-40] */
 // screw diameter
 d_screw = 3.35;
@@ -70,7 +74,7 @@ hole_options = bundle_hole_options(refined_hole=false, magnet_hole=enable_magnet
 // ===== IMPLEMENTATION ===== //
 
 color("tomato")
-gridfinityBaseplate([gridx, gridy], l_grid, [distancex, distancey], style_plate, hole_options, style_hole, [fitx, fity]);
+gridfinityBaseplate([gridx, gridy], half_grid ? l_grid/2 : l_grid, [distancex, distancey], style_plate, hole_options, style_hole, [fitx, fity], hole_pitch = l_grid);
 
 // ===== CONSTRUCTION ===== //
 
@@ -87,8 +91,11 @@ gridfinityBaseplate([gridx, gridy], l_grid, [distancex, distancey], style_plate,
  * @param hole_options
  * @param sh Style of screw hole allowing the baseplate to be mounted to something.
  * @param fit_offset Determines where padding is added.
+ * @param hole_pitch Spacing between magnet/screw holes. Defaults to `length`.
+ *        Set independently from `length` for half/quarter grid baseplates,
+ *        since holes must stay on the real (42mm) Gridfinity grid.
  */
-module gridfinityBaseplate(grid_size_bases, length, min_size_mm, sp, hole_options, sh, fit_offset = [0, 0]) {
+module gridfinityBaseplate(grid_size_bases, length, min_size_mm, sp, hole_options, sh, fit_offset = [0, 0], hole_pitch = undef) {
 
     assert(is_list(grid_size_bases) && len(grid_size_bases) == 2,
         "grid_size_bases must be a 2d list");
@@ -112,6 +119,13 @@ module gridfinityBaseplate(grid_size_bases, length, min_size_mm, sp, hole_option
 
     // Final size of the base before padding. In mm.
     grid_size_mm = concat(grid_size * length, [baseplate_height_mm]);
+
+    // Magnet/screw holes are always spaced at `hole_pitch_mm`, independent of
+    // the footprint pitch (`length`). This keeps holes on the real Gridfinity
+    // grid when `length` is smaller (e.g. half/quarter grid baseplates),
+    // instead of clustering/overlapping holes on every sub-cell.
+    hole_pitch_mm = is_undef(hole_pitch) ? length : hole_pitch;
+    hole_grid_size = [for (i = [0:1]) floor(grid_size_mm[i] / hole_pitch_mm)];
 
     // Final size, including padding. In mm.
     size_mm = [
@@ -173,14 +187,27 @@ module gridfinityBaseplate(grid_size_bases, length, min_size_mm, sp, hole_option
                         // Bottom/through pattern for the solid baseplates.
                         if (sp == 1) {
                             cutter_weight();
-                        } else if (sp == 2 || sp == 3) {
+                        }
+                    }
+                }
+
+                // Skeleton void + holes are always spaced at `hole_pitch_mm`,
+                // independent of the footprint pitch (`length`). This keeps
+                // both on the real Gridfinity grid: on a half/quarter grid
+                // baseplate, skeletonizing per footprint sub-cell would hollow
+                // out the exact spot a hole needs solid material to sit in.
+                // Skipped entirely if the plate is too small to fit a single
+                // hole cell (e.g. a lone half-unit spacer) -- some OpenSCAD
+                // versions don't reliably no-op a zero-sized pattern_grid.
+                if (!minimal && min(hole_grid_size) > 0) {
+                    pattern_grid(hole_grid_size, [hole_pitch_mm, hole_pitch_mm], true, true) {
+                        if (sp == 2 || sp == 3) {
                             translate([0,0,-TOLLERANCE])
                             linear_extrude(additional_height + (2 * TOLLERANCE))
-                            profile_skeleton();
+                            profile_skeleton(hole_pitch_mm);
                         }
 
-                        // Add holes to the solid baseplates.
-                        hole_pattern(){
+                        hole_pattern(hole_pitch_mm){
                             // Manget hole
                             translate([0, 0, additional_height+TOLLERANCE])
                             mirror([0, 0, 1])
@@ -247,9 +274,9 @@ module cutter_weight() {
         }
     }
 }
-module hole_pattern(){
+module hole_pattern(size=l_grid){
     pattern_circular(4)
-    translate([l_grid/2-d_hole_from_side, l_grid/2-d_hole_from_side, 0]) {
+    translate([size/2-d_hole_from_side, size/2-d_hole_from_side, 0]) {
         render();
         children();
     }
