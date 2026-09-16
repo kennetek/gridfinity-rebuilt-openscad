@@ -16,6 +16,7 @@ distancex | { n>0 \| n∈R } | minimum length of baseplate along x <br>alternati
 distancey | { n>0 \| n∈R } | minimum length of baseplate along y <br>alternatively, how large is the drawer along y <br>(leave zero to ignore)
 fitx | { -1<=n<=1 \| n∈R } | alignment factor for extra space along x axis
 fity | { -1<=n<=1 \| n∈R } | alignment factor for extra space along y axis
+half_unit_padding | boolean | on an axis with `gridx`/`gridy` set to 0 (auto-fill from `distancex`/`distancey`),<br>pad the fit edge with a real half-unit (21mm) pocket instead of solid<br>material, when there's room for one. The half-unit cell goes on<br>whichever side `fitx`/`fity` already routes padding to.
 style_plate | { 0, 1, 2 } | the style of baseplate <br>     • (0) thin (minimum material, only outline) <br>     • (1) weighted (thick with space for tire iron) <br>     • (2) skeletonized (thick, center hollowed)
 enable_magnet | boolean | toggle hole for magnet on top
 style_hole | { 0, 1, 2 } | the style of holes underneath the baseplate, if applicable <br>     • (0) none <br>     • (1) countersink <br>     • (2) counterbore
@@ -41,3 +42,4 @@ style_plate | { 0, 1, 2 } | the style of baseplate <br>     • (0) thin (minimu
 enable_magnet | boolean | toggle hole for magnet on top
 style_hole | { 0, 1, 2 } | the style of holes underneath the baseplate, if applicable <br>     • (0) none <br>     • (1) countersink <br>     • (2) counterbore
 hole_pitch | { n>0 \| n∈R } | spacing between magnet/screw holes. Defaults to `length`.<br>Set to the real 42mm unit size when `length` is smaller<br>(half/quarter grid), so holes don't overlap.
+half_unit_padding | boolean | on an axis using auto-fit sizing (that axis of `grid_size_bases` is 0),<br>pad the fit edge with a real `length/2` pocket instead of solid material,<br>when the leftover space is at least `length/2`.
