@@ -8,6 +8,8 @@ Full documentation can be found at the project's [website](https://kennetek.gith
 
 The project can also be found on [Printables](https://www.printables.com/model/274917-gridfinity-rebuilt-in-openscad) if you want to support the project.
 
+If you need custom bin or baseplate dimensions without setting up OpenSCAD locally, you can also [generate Gridfinity STLs online](https://socialistic.ai/en/skill/gridfinity-rebuilt-openscad-8f2008?utm_source=github&utm_medium=readme&utm_campaign=20261204-3d-modeling-social-skills&utm_content=hyperlink) alongside the Printables files.
+
 [<img src="./images/base_dimension.gif" width="320">]()
 [<img src="./images/compartment_dimension.gif" width="320">]()
 [<img src="./images/height_dimension.gif" width="320">]()
