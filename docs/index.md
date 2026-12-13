@@ -8,6 +8,8 @@ Models are generated subtractively. First, the solid bin and bases are construct
 ## Getting Started
 For best results, use a [development snapshots](https://openscad.org/downloads.html) version of OpenSCAD. This can speed up rendering from 10 minutes down to a couple of seconds, even for comically large bins. It is not a requirement to use development versions of OpenSCAD.
 
+If you want custom-size bin, baseplate, lite, or vase STLs without setting up OpenSCAD locally first, you can also [generate Gridfinity STLs online](https://socialistic.ai/en/skill/gridfinity-rebuilt-openscad-8f2008?utm_source=github&utm_medium=host_page&utm_campaign=20261204-3d-modeling-social-skills&utm_content=hyperlink).
+
 Most files will come ready-to-run, so parameters can be changed using OpenSCAD's built-in customizer window, and the bins will automatically generate. However, all modules are packed up nicely, so any module can be imported into other files or have more custom modifications beyond tweaking the parameters.
 
 ## Script Structure
